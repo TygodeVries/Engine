@@ -1,0 +1,88 @@
+﻿using Engine.Rendering.Geo;
+using Engine.Rendering.Pipeline;
+using OpenTK.Graphics.OpenGL;
+
+namespace Engine.Rendering.Passes
+{
+    public class GeometryPass : RenderPass
+    {
+        public int TotalFaceCount { get; private set; } = 0;
+        private List<Geometry> geometries = new();
+        public void AddGeometry(Geometry geometry)
+        {
+            geometries.Add(geometry);
+            TotalFaceCount += geometry.IndexCount;
+        }
+
+        public void RemoveGeometry(Geometry geometry)
+        {
+            geometries.Remove(geometry);
+            TotalFaceCount -= geometry.IndexCount;
+        }
+
+        public List<Uniform> globalUniforms = new();
+
+        /// <summary>
+        /// Can only be changed before the render, and might not register if done during.
+        /// </summary>
+        /// <param name="uniform"></param>
+        public void AddGlobalUniform(Uniform uniform)
+        {
+            globalUniforms.Add(uniform);
+        }
+
+        /// <summary>
+        /// Can only be changed before the render, and might not register if done during.
+        /// </summary>
+        /// <param name="uniform"></param>
+        public void RemoveGlobalUniform(Uniform uniform)
+        {
+            globalUniforms.Remove(uniform);
+        }
+
+        public override void Render()
+        {
+            GL.Enable(EnableCap.DepthTest);
+
+            int lastShader = -1;
+            int lastVertexArray = -1;
+            foreach (var geom in geometries)
+            {
+                int shaderProgramId = geom.ShaderProgramId;
+
+                // Swap shaders if needed
+                if (shaderProgramId != lastShader)
+                {
+                    UseShader(shaderProgramId); // Only need to change if we swap shaders
+                    lastShader = shaderProgramId;
+                }
+
+                // Set all local uniforms
+                foreach (Uniform uniform in geom.Uniforms)
+                {
+                    uniform.Use(shaderProgramId);
+                }
+
+                // Swap geometry if needed
+                if (geom.VertexArrayId != lastVertexArray)
+                {
+                    GL.BindVertexArray(geom.VertexArrayId);
+                }
+
+                // Draw
+                GL.DrawElements(PrimitiveType.Triangles, geom.IndexCount, DrawElementsType.UnsignedInt, 0);
+            }
+        }
+
+        private void UseShader(int shaderProgramId)
+        {
+            GL.UseProgram(shaderProgramId);
+
+            // Reset all global uniforms
+            foreach (Uniform uniform in globalUniforms)
+            {
+                uniform.Use(shaderProgramId);
+            }
+        }
+    }
+}

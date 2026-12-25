@@ -1,0 +1,8 @@
+﻿namespace Engine.Mathematics
+{
+    public class Time
+    {
+        public static float DeltaTime { get; set; }
+        public static float Total { get; set; }
+    }
+}

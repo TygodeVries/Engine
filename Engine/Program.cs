@@ -1,0 +1,57 @@
+﻿using Engine.Assets.Models;
+using Engine.Assets.Models.Importing;
+using Engine.Assets.Shaders;
+using Engine.Mathematics;
+using Engine.Rendering;
+using Engine.Rendering.Geo;
+using Engine.Rendering.Passes;
+using OpenTK.Windowing.Desktop;
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        GameWindowSettings gameWindowSettings = GameWindowSettings.Default;
+        NativeWindowSettings nativeWindowSettings = NativeWindowSettings.Default;
+
+        nativeWindowSettings.Title = "Untitled Game";
+
+        GameCanvas gameCanvas = new GameCanvas(gameWindowSettings, nativeWindowSettings);
+        gameCanvas.Run();
+    }
+
+    public static void Setup(GameCanvas gameCanvas)
+    {
+        Shader shader = new Shader(
+            File.ReadAllText("Resources/Test.vert"),
+            File.ReadAllText("Resources/Test.frag")
+            );
+
+        Model model = ObjImporter.GetModel("Resources/Test.obj");
+
+        GeometryPass geometryPass = new GeometryPass();
+        gameCanvas.RenderPipeline.AddPass(geometryPass);
+        // #TODO for example, add UI, post processing, etc.
+
+        // Global scene level uniforms, passed to every object
+        geometryPass.AddGlobalUniform(new Uniform("uProjection", Matrix4.CreatePerspectiveFieldOfView(90, 16f / 9f, 1, 100)));
+        geometryPass.AddGlobalUniform(new Uniform("uView", Matrix4.Identity * Matrix4.CreateTranslation(0, 0, 0)));
+
+        // Basic scene lighting
+        geometryPass.AddGlobalUniform(new Uniform("uLightDirection", new Vector3(1, -1, 1)));
+        geometryPass.AddGlobalUniform(new Uniform("uLightColor", new Vector3(1, 1, 1)));
+
+        for (int i = 0; i < 6; i++)
+        {
+            Geometry geometry = new Geometry();
+
+            geometry.SetModel(model);
+            geometry.SetShader(shader);
+
+            geometry.Uniforms.Add(new Uniform("uModel", Matrix4.CreateScale(1) * Matrix4.CreateTranslation((i - 3) * 5, 0, -10)));
+            geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 1, 1)));
+
+            geometryPass.AddGeometry(geometry);
+        }
+    }
+}
