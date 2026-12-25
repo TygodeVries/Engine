@@ -23,11 +23,11 @@ public class Program
     public static void Setup(GameCanvas gameCanvas)
     {
         Shader shader = new Shader(
-            File.ReadAllText("Resources/Test.vert"),
-            File.ReadAllText("Resources/Test.frag")
+            File.ReadAllText("Resources/Default.vert"),
+            File.ReadAllText("Resources/Diffuse.frag")
             );
 
-        Model model = ObjImporter.GetModel("Resources/Test.obj");
+        Model model = ObjImporter.GetModel("Resources/BlenderMonkey.obj");
 
         GeometryPass geometryPass = new GeometryPass();
         gameCanvas.RenderPipeline.AddPass(geometryPass);
