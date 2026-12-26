@@ -2,7 +2,7 @@
 {
     public class RenderPipeline
     {
-        private List<RenderPass> passes = new();
+        private readonly List<RenderPass> passes = [];
         public RenderContext Context { get; private set; }
         public RenderPipeline()
         {
