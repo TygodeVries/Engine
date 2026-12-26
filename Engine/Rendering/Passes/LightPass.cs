@@ -32,6 +32,9 @@ namespace Engine.Rendering.Passes
 
         public override void Render()
         {
+            // Main window
+            GL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+
             GL.Disable(EnableCap.DepthTest);
             GL.UseProgram(shader.Id);
 

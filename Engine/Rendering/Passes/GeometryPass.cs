@@ -50,6 +50,10 @@ namespace Engine.Rendering.Passes
         {
             target.Bind(Pipeline.Context.Width, Pipeline.Context.Height);
             GL.Enable(EnableCap.DepthTest);
+            GL.ClearColor(0, 0, 0, 0);
+            GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+
+            GL.Enable(EnableCap.DepthTest);
 
             int lastShader = -1;
             int lastVertexArray = -1;
