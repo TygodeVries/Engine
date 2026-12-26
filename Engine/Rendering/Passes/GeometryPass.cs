@@ -67,6 +67,7 @@ namespace Engine.Rendering.Passes
                 if (geom.VertexArrayId != lastVertexArray)
                 {
                     GL.BindVertexArray(geom.VertexArrayId);
+                    lastVertexArray = geom.VertexArrayId;
                 }
 
                 // Draw
