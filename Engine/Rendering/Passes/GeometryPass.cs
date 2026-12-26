@@ -6,6 +6,12 @@ namespace Engine.Rendering.Passes
 {
     public class GeometryPass : RenderPass
     {
+        private RenderTarget target;
+        public GeometryPass(RenderTarget target)
+        {
+            this.target = target;
+        }
+
         public int TotalFaceCount { get; private set; } = 0;
         private List<Geometry> geometries = new();
         public void AddGeometry(Geometry geometry)
@@ -42,6 +48,7 @@ namespace Engine.Rendering.Passes
 
         public override void Render()
         {
+            target.Bind(Pipeline.Context.Width, Pipeline.Context.Height);
             GL.Enable(EnableCap.DepthTest);
 
             int lastShader = -1;

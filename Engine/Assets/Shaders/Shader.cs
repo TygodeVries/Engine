@@ -18,6 +18,9 @@ namespace Engine.Assets.Shaders
 
         public void Compile()
         {
+            if (IsCompiled)
+                return;
+
             IsCompiled = true;
 
             int vs = GL.CreateShader(ShaderType.VertexShader);

@@ -1,5 +1,4 @@
-﻿using Engine.Core;
-using Engine.Mathematics;
+﻿using Engine.Mathematics;
 using Engine.Rendering.Pipeline;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
@@ -13,7 +12,6 @@ namespace Engine.Rendering
         public RenderPipeline RenderPipeline { get; private set; }
         public GameCanvas(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings) : base(gameWindowSettings, nativeWindowSettings)
         {
-            World world = new World();
             RenderPipeline = new RenderPipeline();
         }
 

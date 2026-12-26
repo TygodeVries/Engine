@@ -1,8 +1,6 @@
 ﻿using Engine.Assets.Models;
 using Engine.Assets.Models.Importing;
 using Engine.Assets.Shaders;
-using Engine.Behaviours;
-using Engine.Core;
 using Engine.Mathematics;
 using Engine.Rendering;
 using Engine.Rendering.Geo;
@@ -26,22 +24,26 @@ namespace Engine
 
         public static void Setup(GameCanvas gameCanvas)
         {
-            World world = new();
+            Shader lightingShader = new Shader(
+                File.ReadAllText("Resources/GBuffer.vert"),
+                File.ReadAllText("Resources/GBuffer.frag"));
 
-            Actor actor = new();
-            actor.AddBehaviour<TestBehaviour>();
+            RenderTarget renderTarget = new RenderTarget(
+                OpenTK.Graphics.OpenGL.InternalFormat.Rgba8, // Color
+                OpenTK.Graphics.OpenGL.InternalFormat.Rgba16f); // Normal
 
-            world.SpawnActor(actor);
-
-            Shader shader = new(
+            Shader objectShader = new(
                 File.ReadAllText("Resources/Default.vert"),
-                File.ReadAllText("Resources/Diffuse.frag")
+                File.ReadAllText("Resources/Default.frag")
                 );
 
             Model model = ObjImporter.GetModel("Resources/BlenderMonkey.obj");
 
-            GeometryPass geometryPass = new();
+            LightPass lightPass = new LightPass(renderTarget, lightingShader);
+
+            GeometryPass geometryPass = new(renderTarget);
             gameCanvas.RenderPipeline.AddPass(geometryPass);
+            gameCanvas.RenderPipeline.AddPass(lightPass);
             // #TODO for example, add UI, post processing, etc.
 
             // Global scene level uniforms, passed to every object
@@ -57,7 +59,7 @@ namespace Engine
                 Geometry geometry = new();
 
                 geometry.SetModel(model);
-                geometry.SetShader(shader);
+                geometry.SetShader(objectShader);
 
                 geometry.Uniforms.Add(new Uniform("uModel", Matrix4.CreateScale(1) * Matrix4.CreateTranslation((i - 3) * 5, 0, -10)));
                 geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 1, 1)));
