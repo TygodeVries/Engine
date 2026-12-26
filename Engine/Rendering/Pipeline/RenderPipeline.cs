@@ -12,7 +12,6 @@
         public void AddPass(RenderPass pass)
         {
             pass.Initialize(this);
-            pass.Setup();
             passes.Add(pass);
         }
 
