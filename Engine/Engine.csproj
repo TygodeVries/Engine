@@ -17,14 +17,4 @@
 	</Content>
   </ItemGroup>
 
-  <ItemGroup>
-    <None Remove="Monikers.imagemanifest" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <content Include="Monikers.imagemanifest">
-      <IncludeInVSIX>true</IncludeInVSIX>
-    </content>
-  </ItemGroup>
-
 </Project>
