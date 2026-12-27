@@ -46,8 +46,12 @@ namespace Engine
             gameCanvas.RenderPipeline.AddPass(lightPass);
             // #TODO for example, add UI, post processing, etc.
 
+            Matrix4 projectionMatrix = Matrix4.CreatePerspectiveFieldOfView(90, 16f / 9f, 1, 100);
+
+            lightPass.Uniforms.Add(new Uniform("uInvViewProjection", projectionMatrix.Inverted()));
+
             // Global scene level uniforms, passed to every object
-            geometryPass.AddGlobalUniform(new Uniform("uProjection", Matrix4.CreatePerspectiveFieldOfView(90, 16f / 9f, 1, 100)));
+            geometryPass.AddGlobalUniform(new Uniform("uProjection", projectionMatrix));
             geometryPass.AddGlobalUniform(new Uniform("uView", Matrix4.Identity * Matrix4.CreateTranslation(0, 0, 0)));
 
             // Basic scene lighting

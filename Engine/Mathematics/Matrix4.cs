@@ -128,5 +128,15 @@
         public static implicit operator Matrix4(
             OpenTK.Mathematics.Matrix4 value)
             => new(value);
+
+        public readonly Matrix4 Inverted()
+        {
+            return new Matrix4(_value.Inverted());
+        }
+
+        public void Invert()
+        {
+            _value = _value.Inverted();
+        }
     }
 }
