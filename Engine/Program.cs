@@ -25,8 +25,8 @@ namespace Engine
         public static void Setup(GameCanvas gameCanvas)
         {
             Shader lightingShader = new Shader(
-                File.ReadAllText("Resources/GBuffer.vert"),
-                File.ReadAllText("Resources/GBuffer.frag"));
+                File.ReadAllText("Resources/Lighting.vert"),
+                File.ReadAllText("Resources/Lighting.frag"));
 
             RenderTarget renderTarget = new RenderTarget(
                 OpenTK.Graphics.OpenGL.InternalFormat.Rgba8, // Color
