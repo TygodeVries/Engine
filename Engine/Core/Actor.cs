@@ -78,4 +78,12 @@ public class Actor
             behaviour.OnJoinWorld();
         }
     }
+
+    public void OnUpdate()
+    {
+        foreach (Behaviour behaviour in behaviours.Values)
+            behaviour.OnUpdate();
+    }
+
+    public Transform Transform { get; } = new();
 }

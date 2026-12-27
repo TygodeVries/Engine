@@ -50,4 +50,10 @@ public abstract class Behaviour
     /// </para>
     /// </remarks>
     public virtual void OnLeaveWorld() { }
+
+
+    /// <summary>
+    /// Called at the start of every frame.
+    /// </summary>
+    public virtual void OnUpdate() { }
 }

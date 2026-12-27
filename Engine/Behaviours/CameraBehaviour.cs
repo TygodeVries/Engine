@@ -1,21 +1,55 @@
 ﻿using Engine.Core;
+using Engine.Mathematics;
+using Engine.Rendering;
+using Engine.Rendering.Geo;
 using Engine.Rendering.Passes;
+using OpenTK.Graphics.OpenGL;
 
 namespace Engine.Behaviours
 {
     public class CameraBehaviour : Behaviour
     {
+        private readonly RenderTarget target = new(InternalFormat.Rgba8, InternalFormat.Rgba16f);
+        private readonly GeometryPass geometryPass;
 
-        // The pass for this camera
-        private GeometryPass? geometryPass = null;
+        private Uniform projectionMatrix;
+        private Uniform viewMatrix;
 
+        public GeometryPass GetGeometryPass()
+        {
+            return geometryPass;
+        }
+
+        public RenderTarget Target => target;
+
+        public CameraBehaviour()
+        {
+            geometryPass = new GeometryPass(target);
+            projectionMatrix = new Uniform("uProjection", Matrix4.Identity);
+            viewMatrix = new Uniform("uView", Matrix4.Identity);
+
+            geometryPass.AddGlobalUniform(projectionMatrix);
+            geometryPass.AddGlobalUniform(viewMatrix);
+        }
+
+        public override void OnUpdate()
+        {
+            // #FIX Does not need to be updated every frame
+            float aspect = geometryPass.Pipeline.Context.Width / geometryPass.Pipeline.Context.Height;
+            projectionMatrix.Value = Matrix4.CreatePerspectiveFieldOfView(90, aspect, 0.01f, 1000f);
+
+            viewMatrix.Value = Actor.Transform.Matrix;
+        }
 
         public override void OnJoinWorld()
         {
+            if (geometryPass.Pipeline == null)
+                throw new Exception("The geometrypass on the camera behavouir was not registered with the render pipeline before the actor was spawned in the world");
 
             foreach (Actor actor in Actor.World!.GetActors())
             {
-                RegisterActor(actor);
+                if (actor != Actor) // Otherwise we get registered twice.
+                    RegisterActor(actor);
             }
 
             Actor.World!.OnActorJoin += RegisterActor;
@@ -26,6 +60,12 @@ namespace Engine.Behaviours
         {
             Actor.World!.OnActorJoin -= RegisterActor;
             Actor.World!.OnActorLeave -= UnregisterActor;
+
+            foreach (Actor actor in Actor.World!.GetActors())
+            {
+                if (actor != Actor) // Otherwise we get deregistered twice.
+                    UnregisterActor(actor);
+            }
         }
 
         private void RegisterActor(Actor actor)

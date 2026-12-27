@@ -18,30 +18,52 @@ public class Program
 
     public static void OnLoad(GameCanvas gameCanvas)
     {
-        World world = new World();
 
-
-        Actor cameraActor = new Actor();
-        CameraBehaviour camera = cameraActor.AddBehaviour<CameraBehaviour>();
-
-        world.JoinActor(cameraActor);
-
-        return;
-
+        // Loading resources
         Shader lightingShader = new Shader(
             File.ReadAllText("Resources/Lighting.vert"),
             File.ReadAllText("Resources/Lighting.frag"));
 
-        RenderTarget renderTarget = new RenderTarget(
-            OpenTK.Graphics.OpenGL.InternalFormat.Rgba8, // Color
-            OpenTK.Graphics.OpenGL.InternalFormat.Rgba16f); // Normal
-
-        Shader objectShader = new(
+        // For normal objects, to write to the Gbuffer.
+        Shader defaultShader = new(
             File.ReadAllText("Resources/Default.vert"),
             File.ReadAllText("Resources/Default.frag")
             );
 
         Model model = ObjImporter.GetModel("Resources/BlenderMonkey.obj");
+
+        // Setting up a world
+        World world = new World();
+
+        gameCanvas.AddWorld(world);
+
+        // ** Camera Object ** //
+        Actor cameraActor = new Actor();
+        CameraBehaviour camera = cameraActor.AddBehaviour<CameraBehaviour>();
+
+        // Register passes
+        gameCanvas.RenderPipeline.AddPass(camera.GetGeometryPass());
+        gameCanvas.RenderPipeline.AddPass(new LightPass(camera.Target, lightingShader));
+
+        world.JoinActor(cameraActor);
+
+        // ** Monkey Object ** //
+        Actor objectActor = new Actor();
+        objectActor.Transform.Position = new Vector3(0, 0, 10);
+
+        GeometryRendererBehaviour geometryRenderer = objectActor.AddBehaviour<GeometryRendererBehaviour>();
+
+        geometryRenderer.SetModel(model);
+        geometryRenderer.SetShader(defaultShader);
+
+        world.JoinActor(objectActor);
+
+        return; // Old code for reference
+
+        RenderTarget renderTarget = new RenderTarget(
+            OpenTK.Graphics.OpenGL.InternalFormat.Rgba8, // Color
+            OpenTK.Graphics.OpenGL.InternalFormat.Rgba16f); // Normal
+
 
         LightPass lightPass = new LightPass(renderTarget, lightingShader);
 
@@ -67,7 +89,7 @@ public class Program
             Geometry geometry = new();
 
             geometry.SetModel(model);
-            geometry.SetShader(objectShader);
+            geometry.SetShader(defaultShader);
 
             geometry.Uniforms.Add(new Uniform("uModel", Matrix4.CreateScale(1) * Matrix4.CreateTranslation((i - 3) * 5, 0, -10)));
             geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 1, 1)));

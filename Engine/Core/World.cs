@@ -24,6 +24,13 @@ public class World
         return actors;
     }
 
+    public void Update()
+    {
+        foreach (Actor actor in actors)
+        {
+            actor.OnUpdate();
+        }
+    }
     /// <summary>
     /// Called AFTER a actor joins a world.
     /// </summary>

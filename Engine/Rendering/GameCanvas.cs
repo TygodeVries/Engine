@@ -1,4 +1,5 @@
-﻿using Engine.Mathematics;
+﻿using Engine.Core;
+using Engine.Mathematics;
 using Engine.Rendering.Pipeline;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
@@ -67,6 +68,15 @@ namespace Engine.Rendering
             SwapBuffers();
         }
 
+        protected override void OnUpdateFrame(FrameEventArgs args)
+        {
+            // Might be replaced with a more generic update system
+            foreach (World world in worlds)
+            {
+                world.Update();
+            }
+        }
+
         protected override void OnResize(ResizeEventArgs e)
         {
             base.OnResize(e);
@@ -74,6 +84,19 @@ namespace Engine.Rendering
 
             RenderPipeline.Context.Height = e.Height;
             RenderPipeline.Context.Width = e.Width;
+        }
+
+        /// <summary>
+        /// Might be replaced with a more generic update system
+        /// </summary>
+        private List<World> worlds = new();
+
+        /// <summary>
+        /// Might be replaced with a more generic update system
+        /// </summary>
+        public void AddWorld(World world)
+        {
+            worlds.Add(world);
         }
     }
 }
