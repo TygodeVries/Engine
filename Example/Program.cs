@@ -1,6 +1,8 @@
 ﻿using Engine.Assets.Models;
 using Engine.Assets.Models.Importing;
 using Engine.Assets.Shaders;
+using Engine.Behaviours;
+using Engine.Core;
 using Engine.Mathematics;
 using Engine.Rendering;
 using Engine.Rendering.Geo;
@@ -16,6 +18,16 @@ public class Program
 
     public static void OnLoad(GameCanvas gameCanvas)
     {
+        World world = new World();
+
+
+        Actor cameraActor = new Actor();
+        CameraBehaviour camera = cameraActor.AddBehaviour<CameraBehaviour>();
+
+        world.JoinActor(cameraActor);
+
+        return;
+
         Shader lightingShader = new Shader(
             File.ReadAllText("Resources/Lighting.vert"),
             File.ReadAllText("Resources/Lighting.frag"));

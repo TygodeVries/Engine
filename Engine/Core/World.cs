@@ -4,9 +4,33 @@ public class World
 {
     private readonly List<Actor> actors = [];
 
-    public void SpawnActor(Actor actor)
+    public void JoinActor(Actor actor)
     {
         actors.Add(actor);
         actor.OnJoinWorld(this);
+
+        OnActorJoin?.Invoke(actor);
     }
+
+    public void LeaveActor(Actor actor)
+    {
+        OnActorLeave?.Invoke(actor);
+        actor.OnLeaveWorld();
+        actors.Remove(actor);
+    }
+
+    public IReadOnlyList<Actor> GetActors()
+    {
+        return actors;
+    }
+
+    /// <summary>
+    /// Called AFTER a actor joins a world.
+    /// </summary>
+    public event Action<Actor>? OnActorJoin;
+
+    /// <summary>
+    /// Called BEFORE a actor leaves a world.
+    /// </summary>
+    public event Action<Actor>? OnActorLeave;
 }

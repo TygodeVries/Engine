@@ -74,7 +74,7 @@ namespace Engine.Rendering.Passes
                     uniform.Use(shaderProgramId);
                 }
 
-                // Swap geometry if needed
+                // Swap Geometry if needed
                 if (geom.VertexArrayId != lastVertexArray)
                 {
                     GL.BindVertexArray(geom.VertexArrayId);

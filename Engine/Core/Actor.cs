@@ -2,8 +2,12 @@
 
 public class Actor
 {
-    public World? World { get; private set; }
 
+    /// <summary>
+    /// The world the actor is in.
+    /// Is only set after OnJoinWorld is called.
+    /// </summary>
+    public World? World { get; private set; }
     private readonly Dictionary<Type, Behaviour> behaviours = [];
 
     /// <summary>
@@ -14,6 +18,12 @@ public class Actor
     /// <exception cref="Exception">Throws an exception if this type is already attached to this behaviour.</exception>
     public T AddBehaviour<T>() where T : Behaviour, new()
     {
+        /// I am not fully sure about if this is a good design choise.
+        /// But it does mean we don't have to deal with things changing after a object is spawned.
+        /// This can keep everything predictable. But it might be frustrating to some
+        if (World != null)
+            throw new Exception("The actor is already spawned in the world. Behaviours can not be added after the actor has been spawned!");
+
         if (behaviours.ContainsKey(typeof(T)))
         {
             throw new Exception($"Actor already has {typeof(T)} behaviour!");
@@ -31,8 +41,32 @@ public class Actor
         return behaviour;
     }
 
+    public T? GetBehaviour<T>() where T : Behaviour, new()
+    {
+        if (behaviours.TryGetValue(typeof(T), out var value))
+        {
+            return (T)value;
+        }
+
+        return null;
+    }
+
+    public void OnLeaveWorld()
+    {
+        foreach (Behaviour behaviour in behaviours.Values)
+        {
+            behaviour.OnLeaveWorld();
+        }
+        World = null;
+    }
+
     public void OnJoinWorld(World world)
     {
+        if (world == null)
+        {
+            throw new Exception("The world the actor is trying to join is null!");
+        }
+
         if (this.World != null)
         {
             throw new Exception("Actor is already part of a world!");

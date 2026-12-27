@@ -37,4 +37,17 @@ public abstract class Behaviour
     /// </para>
     /// </remarks>
     public virtual void OnJoinWorld() { }
+
+    /// <summary>
+    /// Called when the actor this behaviour is attached to leaves a world.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// An actor can only be part of one world at a time.
+    /// </para>
+    /// <para>
+    /// The World variable is still accessabile, until after this function finishes.
+    /// </para>
+    /// </remarks>
+    public virtual void OnLeaveWorld() { }
 }
