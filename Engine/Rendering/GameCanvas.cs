@@ -9,17 +9,32 @@ namespace Engine.Rendering
 {
     public class GameCanvas : GameWindow
     {
+        public static void Create(Action<GameCanvas> onLoad = null)
+        {
+            GameWindowSettings gameWindowSettings = GameWindowSettings.Default;
+            NativeWindowSettings nativeWindowSettings = NativeWindowSettings.Default;
+
+            nativeWindowSettings.Title = "Untitled Game";
+
+            GameCanvas gameCanvas = new(gameWindowSettings, nativeWindowSettings);
+            gameCanvas.loadCallback = onLoad;
+            gameCanvas.Run();
+        }
+
         public RenderPipeline RenderPipeline { get; private set; }
         public GameCanvas(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings) : base(gameWindowSettings, nativeWindowSettings)
         {
             RenderPipeline = new RenderPipeline();
         }
 
+        private Action<GameCanvas>? loadCallback;
+
         protected override void OnLoad()
         {
             GL.ClearColor(Color4.Red);
 
-            Program.Setup(this);
+            // Call load, as OpenGL is now initialized, and we are on the correct thread.
+            loadCallback?.Invoke(this);
         }
 
 

@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace Engine.Assets.Models.Importing
 {
-    internal class ObjImporter
+    public class ObjImporter
     {
         public static Model GetModel(string file)
         {

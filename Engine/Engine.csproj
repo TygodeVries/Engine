@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>Library</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -12,9 +12,6 @@
     <PackageReference Include="Evergine.Bindings.XAtlas" Version="2026.4.2.9" />
     <PackageReference Include="OpenTK" Version="5.0.0-pre.16" />
     <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
-	<Content Include="Resources/**/*">
-		<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	</Content>
   </ItemGroup>
 
 </Project>
