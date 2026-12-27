@@ -44,6 +44,15 @@ namespace Engine.Rendering
         private DateTime lastFrameTime = DateTime.Now;
         protected override void OnRenderFrame(FrameEventArgs args)
         {
+            base.OnRenderFrame(args);
+            GL.Clear(ClearBufferMask.DepthBufferBit | ClearBufferMask.ColorBufferBit);
+            RenderPipeline.Render(); // Let the render engine figure it out!
+            SwapBuffers();
+        }
+
+        protected override void OnUpdateFrame(FrameEventArgs args)
+        {
+            base.OnUpdateFrame(args);
             // * Time Stuff
             Time.DeltaTime = (float)DateTime.Now.Subtract(lastFrameTime).TotalSeconds;
             Time.TotalTime += Time.DeltaTime;
@@ -62,14 +71,6 @@ namespace Engine.Rendering
 
             fpsCount++;
 
-            base.OnRenderFrame(args);
-            GL.Clear(ClearBufferMask.DepthBufferBit | ClearBufferMask.ColorBufferBit);
-            RenderPipeline.Render(); // Let the render engine figure it out!
-            SwapBuffers();
-        }
-
-        protected override void OnUpdateFrame(FrameEventArgs args)
-        {
             // Might be replaced with a more generic update system
             foreach (World world in worlds)
             {
