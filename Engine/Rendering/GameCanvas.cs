@@ -46,7 +46,7 @@ namespace Engine.Rendering
         {
             // * Time Stuff
             Time.DeltaTime = (float)DateTime.Now.Subtract(lastFrameTime).TotalSeconds;
-            Time.Total += Time.DeltaTime;
+            Time.TotalTime += Time.DeltaTime;
 
             lastFrameTime = DateTime.Now;
 

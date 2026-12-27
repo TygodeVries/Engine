@@ -49,7 +49,8 @@ public class Program
 
         // ** Monkey Object ** //
         Actor objectActor = new Actor();
-        objectActor.Transform.Position = new Vector3(0, 0, 10);
+        objectActor.Transform.Position = new Vector3(0, 0, -10);
+        objectActor.AddBehaviour<WaveBehaviour>();
 
         GeometryRendererBehaviour geometryRenderer = objectActor.AddBehaviour<GeometryRendererBehaviour>();
 

@@ -35,10 +35,13 @@ namespace Engine.Behaviours
         public override void OnUpdate()
         {
             // #FIX Does not need to be updated every frame
-            float aspect = geometryPass.Pipeline.Context.Width / geometryPass.Pipeline.Context.Height;
-            projectionMatrix.Value = Matrix4.CreatePerspectiveFieldOfView(90, aspect, 0.01f, 1000f);
+            var context = geometryPass.Pipeline.Context;
+            float aspect = Math.Max(context.Width, 1) / (float)Math.Max(context.Height, 1);
+            projectionMatrix.Value = Matrix4.CreatePerspectiveFieldOfView(90, aspect, 0.1f, 1000f);
 
-            viewMatrix.Value = Actor.Transform.Matrix;
+            var t = Actor.Transform;
+            viewMatrix.Value = (Matrix4.CreateRotationXYZ(t.Rotation) *
+                                Matrix4.CreateTranslation(t.Position)).Inverted();
         }
 
         public override void OnJoinWorld()
