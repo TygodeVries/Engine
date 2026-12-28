@@ -6,6 +6,11 @@ public class World
 
     public void JoinActor(Actor actor)
     {
+        if (!actor.CanJoinWorld(this, out string? error))
+        {
+            throw new Exception(error);
+        }
+
         actors.Add(actor);
         actor.OnJoinWorld(this);
 

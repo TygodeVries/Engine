@@ -60,17 +60,31 @@ public class Actor
         World = null;
     }
 
-    public void OnJoinWorld(World world)
+    public bool CanJoinWorld(World world, out string? error)
     {
         if (world == null)
         {
-            throw new Exception("The world the actor is trying to join is null!");
+            error = "The world the actor is trying to join is null.";
+            return false;
         }
 
         if (this.World != null)
         {
-            throw new Exception("Actor is already part of a world!");
+            error = "The actor is already in a world.";
+            return false;
         }
+
+        error = null;
+        return true;
+    }
+
+    public void OnJoinWorld(World world)
+    {
+        if (!CanJoinWorld(world, out string? error))
+        {
+            throw new Exception(error);
+        }
+
 
         World = world;
         foreach (Behaviour behaviour in behaviours.Values)
