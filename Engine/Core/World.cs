@@ -14,6 +14,9 @@ public class World
 
     public void LeaveActor(Actor actor)
     {
+        if (actor.World != this)
+            throw new Exception("The actor tried to leave a world it is not in!");
+
         OnActorLeave?.Invoke(actor);
         actor.OnLeaveWorld();
         actors.Remove(actor);
@@ -26,7 +29,7 @@ public class World
 
     public void Update()
     {
-        foreach (Actor actor in actors)
+        foreach (Actor actor in GetActors())
         {
             actor.OnUpdate();
         }
