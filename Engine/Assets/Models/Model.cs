@@ -31,10 +31,10 @@ namespace Engine.Assets.Models
             if (Uploaded)
                 return;
 
-            Uploaded = true;
-
             Id = GL.GenVertexArray();
             Update();
+
+            Uploaded = true;
         }
 
         private readonly List<int> VBOs = new();
@@ -43,19 +43,13 @@ namespace Engine.Assets.Models
         {
             Validate();
 
+            // Clear old resources.
             foreach (int i in VBOs)
                 GL.DeleteBuffer(i);
 
             VBOs.Clear();
 
             GL.BindVertexArray(Id);
-
-            // Vertex
-            int vbo = GL.GenBuffer();
-            GL.BindBuffer(BufferTarget.ArrayBuffer, vbo);
-
-            float[] flatten = Vector3.ToSimple(Position); // GL does not understand vector3 so we turn it into float[]
-            GL.BufferData(BufferTarget.ArrayBuffer, flatten.Length * sizeof(float), flatten, BufferUsage.StaticDraw);
 
             // Index
             int ebo = GL.GenBuffer();
@@ -128,6 +122,9 @@ namespace Engine.Assets.Models
 
             this.LightmapUV = result.LightmapUVs;
             this.Index = result.Indices;
+
+            // Send it to the GPU
+            Update();
         }
 
 
