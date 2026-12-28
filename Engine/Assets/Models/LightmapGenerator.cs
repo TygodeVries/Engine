@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 
 namespace Engine.Assets.Models
 {
+    // This class is still a placeholder.
+    // It is unsure if we end up keeping this lightmap system.
     public unsafe class LightmapGenerator
     {
         public static LightmapResult GenerateLightmap(Model model, uint resolution = 512, uint padding = 2)
@@ -121,6 +123,8 @@ namespace Engine.Assets.Models
             {
                 if (posHandle.IsAllocated) posHandle.Free();
                 if (idxHandle.IsAllocated) idxHandle.Free();
+                if (normHandle.IsAllocated) normHandle.Free();
+                if (uvHandle.IsAllocated) uvHandle.Free();
                 if (atlas != null) XAtlas.Destroy(atlas);
             }
         }

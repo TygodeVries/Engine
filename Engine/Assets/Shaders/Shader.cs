@@ -21,8 +21,6 @@ namespace Engine.Assets.Shaders
             if (IsCompiled)
                 return;
 
-            IsCompiled = true;
-
             int vs = GL.CreateShader(ShaderType.VertexShader);
             GL.ShaderSource(vs, VertexShader);
             GL.CompileShader(vs);
@@ -61,6 +59,8 @@ namespace Engine.Assets.Shaders
             GL.DeleteShader(fs);
 
             Id = program;
+
+            IsCompiled = true;
         }
     }
 }

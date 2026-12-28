@@ -34,7 +34,7 @@ public class World
 
     public void Update()
     {
-        foreach (Actor actor in GetActors())
+        foreach (Actor actor in actors.ToArray()) // Create a copy
         {
             actor.OnUpdate();
         }

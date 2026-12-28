@@ -123,8 +123,11 @@ namespace Engine.Assets.Models
             this.LightmapUV = result.LightmapUVs;
             this.Index = result.Indices;
 
-            // Send it to the GPU
-            Update();
+            if (Uploaded)
+            {
+                // Send it to the GPU
+                Update();
+            }
         }
 
 
