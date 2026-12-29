@@ -36,6 +36,7 @@ public class World
     {
         foreach (Actor actor in actors.ToArray()) // Create a copy
         {
+            if (actor.World != this) continue;
             actor.OnUpdate();
         }
     }

@@ -44,6 +44,16 @@ namespace Engine.Behaviours
                                 Matrix4.CreateTranslation(t.Position)).Inverted();
         }
 
+        public Matrix4 GetViewMatrix()
+        {
+            return (Matrix4)viewMatrix.Value;
+        }
+
+        public Matrix4 GetProjectionMatrix()
+        {
+            return (Matrix4)projectionMatrix.Value;
+        }
+
         public override void OnJoinWorld()
         {
             if (geometryPass.Pipeline == null)

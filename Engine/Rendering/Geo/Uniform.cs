@@ -5,9 +5,21 @@ using OpenTK.Graphics.OpenGL;
 namespace Engine.Rendering.Geo
 {
     // #TODO Would be better to use a T generic in the future for GC 
-    public class Uniform
+    public unsafe class Uniform
     {
         private Dictionary<int, int> locations = new();
+        public int GetLocation(int shaderProgramId)
+        {
+            if (locations.TryGetValue(shaderProgramId, out int location))
+            {
+                return location;
+            }
+
+            location = GL.GetUniformLocation(shaderProgramId, Field);
+            locations[shaderProgramId] = location;
+            return location;
+        }
+
         public Uniform(string field, object value)
         {
             this.Field = field;
@@ -55,23 +67,26 @@ namespace Engine.Rendering.Geo
                     var openTkMatrix = m4.ToOpenTk();
                     GL.UniformMatrix4f(location, 1, false, ref openTkMatrix);
                     break;
+
+                // Arrays
+                case Vector3[] v3s:
+
+                    float[] data = v3s
+                        .SelectMany(v => new[] { v.x, v.y, v.z })
+                        .ToArray();
+
+                    fixed (float* ptr = data)
+                    {
+                        GL.Uniform3fv(location, v3s.Length, ptr);
+                    }
+
+                    break;
+
                 default:
                     throw new InvalidCastException(
                         $"{Value?.GetType().FullName ?? "null"} is not a supported type for a uniform."
                     );
             }
-        }
-
-        public int GetLocation(int shaderProgramId)
-        {
-            if (locations.TryGetValue(shaderProgramId, out int location))
-            {
-                return location;
-            }
-
-            location = GL.GetUniformLocation(shaderProgramId, Field);
-            locations[shaderProgramId] = location;
-            return location;
         }
     }
 }

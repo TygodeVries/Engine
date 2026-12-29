@@ -18,13 +18,12 @@ public class Program
 
     public static void OnLoad(GameCanvas gameCanvas)
     {
-
         // Loading resources
         Shader lightingShader = new Shader(
             File.ReadAllText("Resources/Lighting.vert"),
             File.ReadAllText("Resources/Lighting.frag"));
 
-        // For normal objects, to write to the Gbuffer.
+        // For normal objects, to write to the GBuffer.
         Shader defaultShader = new(
             File.ReadAllText("Resources/Default.vert"),
             File.ReadAllText("Resources/Default.frag")
@@ -39,11 +38,15 @@ public class Program
 
         // ** Camera Object ** //
         Actor cameraActor = new Actor();
+        LightingManagerBehaviour lighting = cameraActor.AddBehaviour<LightingManagerBehaviour>();
         CameraBehaviour camera = cameraActor.AddBehaviour<CameraBehaviour>();
+
+        lighting.AttachCamera(camera);
+        lighting.SetShader(lightingShader);
 
         // Register passes
         gameCanvas.RenderPipeline.AddPass(camera.GetGeometryPass());
-        gameCanvas.RenderPipeline.AddPass(new LightPass(camera.Target, lightingShader));
+        gameCanvas.RenderPipeline.AddPass(lighting.GetLightPass());
 
         world.JoinActor(cameraActor);
 
@@ -56,8 +59,11 @@ public class Program
 
         geometryRenderer.SetModel(model);
         geometryRenderer.SetShader(defaultShader);
+        geometryRenderer.Geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 0, 1)));
 
         world.JoinActor(objectActor);
+
+
 
         return; // Old code for reference
 
