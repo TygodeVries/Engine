@@ -56,14 +56,14 @@ namespace Engine.Behaviours
         {
             Uniform lightsPositions = new Uniform("u_LightPositions", new Vector3[]
             {
-                new Vector3(3, 0, -10),
-                new Vector3(-2, 3, -10)
+                new Vector3(3, -2, -10),
+                new Vector3(-2, -2, -10)
             });
 
             Uniform lightsColors = new Uniform("u_LightColors", new Vector3[]
             {
-                new Vector3(1, 1, 1),
-                new Vector3(1, 0, 1)
+                new Vector3(10, 10, 10),
+                new Vector3(10, 0, 10)
             });
 
             Uniform lightCount = new Uniform("u_LightCount", 2);

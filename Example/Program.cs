@@ -29,7 +29,7 @@ public class Program
             File.ReadAllText("Resources/Default.frag")
             );
 
-        Model model = ObjImporter.GetModel("Resources/BlenderMonkey.obj");
+        Model model = ObjImporter.GetModel("Resources/World.obj");
 
         // Setting up a world
         World world = new World();
@@ -52,14 +52,14 @@ public class Program
 
         // ** Monkey Object ** //
         Actor objectActor = new Actor();
-        objectActor.Transform.Position = new Vector3(0, 0, -10);
-        objectActor.AddBehaviour<WaveBehaviour>();
+        objectActor.Transform.Position = new Vector3(0, -4, -5);
+
 
         GeometryRendererBehaviour geometryRenderer = objectActor.AddBehaviour<GeometryRendererBehaviour>();
 
         geometryRenderer.SetModel(model);
         geometryRenderer.SetShader(defaultShader);
-        geometryRenderer.Geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 0, 1)));
+        geometryRenderer.Geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 1, 1)));
 
         world.JoinActor(objectActor);
 

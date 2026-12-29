@@ -5,7 +5,7 @@ in vec2 v_UV;
 out vec4 FragColor;
 
 // Lighting
-#define MAX_LIGHTS 16
+#define MAX_LIGHTS 400
 uniform vec3 u_LightPositions[MAX_LIGHTS];
 uniform vec3 u_LightColors[MAX_LIGHTS];
 uniform int u_LightCount;
@@ -41,7 +41,12 @@ void main()
         vec3 lightVec = u_LightPositions[i] - position;
         float dist = length(lightVec);
         
-        lighting += albedo * u_LightColors[i] * max(3 - dist, 0);
+        vec3 lightDir = lightVec / dist;
+
+        float diff = max(dot(normal, lightDir), 0.0);
+        float attenuation = 1.0 / (1.0 + 0.5 * dist + 2.0 * dist * dist);
+
+        lighting += albedo * u_LightColors[i] * diff * attenuation;
     }
 
 

@@ -36,6 +36,11 @@ namespace Engine.Rendering
 
             // Call load, as OpenGL is now initialized, and we are on the correct thread.
             loadCallback?.Invoke(this);
+
+
+            int[] data = { 0 };
+            GL.GetInteger(GetPName.MaxFragmentUniformComponents, data);
+            Console.WriteLine("Maximum fragment shader uniforms: " + data[0]);
         }
 
 
