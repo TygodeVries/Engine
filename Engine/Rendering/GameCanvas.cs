@@ -5,6 +5,7 @@ using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
+using Runtime.Input;
 
 namespace Engine.Rendering
 {
@@ -103,6 +104,18 @@ namespace Engine.Rendering
         public void AddWorld(World world)
         {
             worlds.Add(world);
+        }
+
+        protected override void OnKeyDown(KeyboardKeyEventArgs e)
+        {
+            Keyboard.Current.SetKeyState((Key)e.Key, true);
+            base.OnKeyDown(e);
+        }
+
+        protected override void OnKeyUp(KeyboardKeyEventArgs e)
+        {
+            Keyboard.Current.SetKeyState((Key)e.Key, false);
+            base.OnKeyUp(e);
         }
     }
 }

@@ -70,16 +70,8 @@ namespace Engine.Rendering.Geo
 
                 // Arrays
                 case Vector3[] v3s:
-
-                    float[] data = v3s
-                        .SelectMany(v => new[] { v.x, v.y, v.z })
-                        .ToArray();
-
-                    fixed (float* ptr = data)
-                    {
-                        GL.Uniform3fv(location, v3s.Length, ptr);
-                    }
-
+                    fixed (Vector3* ptr = v3s)
+                        GL.Uniform3fv(location, v3s.Length, (float*)ptr);
                     break;
 
                 default:

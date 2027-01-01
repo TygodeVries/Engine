@@ -10,9 +10,14 @@ uniform vec3 u_LightPositions[MAX_LIGHTS];
 uniform vec3 u_LightColors[MAX_LIGHTS];
 uniform int u_LightCount;
 
+uniform vec3 u_SunDir; // Sun
+
+// G-Buffer
+
 uniform sampler2D uAlbedo; // Color
 uniform sampler2D uNormal; // Normals
 uniform sampler2D uDepth; // Depth
+
 
 uniform mat4 u_InvViewProj;
 
@@ -40,15 +45,24 @@ void main()
     for(int i = 0; i < u_LightCount; ++i) {
         vec3 lightVec = u_LightPositions[i] - position;
         float dist = length(lightVec);
-        
+
         vec3 lightDir = lightVec / dist;
 
-        float diff = max(dot(normal, lightDir), 0.0);
+        float NdotL = dot(normal, lightDir);
+
+        // Light is behind the surface
+        if (NdotL <= 0.0)
+            continue;
+
         float attenuation = 1.0 / (1.0 + 0.5 * dist + 2.0 * dist * dist);
 
-        lighting += albedo * u_LightColors[i] * diff * attenuation;
+
+        lighting += albedo * u_LightColors[i] * NdotL * attenuation;
     }
 
+    // Sun
+    float ndl = max(dot(normal, -normalize(u_SunDir)), 0.0);
+    lighting += albedo * ndl;
 
     FragColor = vec4(lighting, 1);
 }

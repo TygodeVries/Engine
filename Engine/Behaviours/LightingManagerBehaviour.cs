@@ -48,7 +48,7 @@ namespace Engine.Behaviours
             if (camera == null)
                 return;
 
-            invertedViewProj.Value = (camera.GetProjectionMatrix() * camera.GetViewMatrix()).Inverted();
+            invertedViewProj.Value = (camera.GetViewMatrix() * camera.GetProjectionMatrix()).Inverted();
 
         }
 
@@ -73,6 +73,7 @@ namespace Engine.Behaviours
             lightPass.Uniforms.Add(lightsColors);
             lightPass.Uniforms.Add(lightCount);
             lightPass.Uniforms.Add(invertedViewProj);
+            lightPass.Uniforms.Add(new Uniform("u_SunDir", new Vector3(-0.5f, -1f, -0.5f)));
         }
     }
 }

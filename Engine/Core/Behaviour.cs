@@ -13,6 +13,11 @@ public abstract class Behaviour
     public Actor Actor { get; set; } = null!;
 
     /// <summary>
+    /// A shortcut for Actor.Transform
+    /// </summary>
+    public Transform Transform => Actor.Transform;
+
+    /// <summary>
     /// Called when this behaviour is attached to an Actor.
     /// </summary>
     /// <remarks>

@@ -40,6 +40,7 @@ public class Program
         Actor cameraActor = new Actor();
         LightingManagerBehaviour lighting = cameraActor.AddBehaviour<LightingManagerBehaviour>();
         CameraBehaviour camera = cameraActor.AddBehaviour<CameraBehaviour>();
+        cameraActor.AddBehaviour<FlightBehaviour>();
 
         lighting.AttachCamera(camera);
         lighting.SetShader(lightingShader);
