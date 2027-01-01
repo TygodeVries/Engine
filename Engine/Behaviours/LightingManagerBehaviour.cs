@@ -31,6 +31,12 @@ namespace Engine.Behaviours
             SetupPass();
         }
 
+        private ShadowPass? shadowPass;
+        public void SetShadow(ShadowPass shadowPass)
+        {
+            this.shadowPass = shadowPass;
+        }
+
         private void SetupPass()
         {
             if (camera != null && shader != null)

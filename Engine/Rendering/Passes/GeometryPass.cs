@@ -14,6 +14,10 @@ namespace Engine.Rendering.Passes
 
         public int TotalFaceCount { get; private set; } = 0;
         private List<Geometry> geometries = new();
+        public IReadOnlyList<Geometry> GetGeometries()
+        {
+            return geometries;
+        }
         public void AddGeometry(Geometry geometry)
         {
             geometries.Add(geometry);

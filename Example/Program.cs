@@ -18,6 +18,10 @@ public class Program
 
     public static void OnLoad(GameCanvas gameCanvas)
     {
+        Matrix4 m = Matrix4.LookAt(new Vector3(10, 16.5f, 5), new Vector3(0, -3.5f, -5), new Vector3(0, 1, 0))
+          * Matrix4.CreateOrthographic(50, 50, 0.1f, 70f);
+        Uniform sunShadowProjection = new("u_LightViewProj", m);
+
         // Loading resources
         Shader lightingShader = new Shader(
             File.ReadAllText("Resources/Lighting.vert"),
@@ -28,6 +32,12 @@ public class Program
             File.ReadAllText("Resources/Default.vert"),
             File.ReadAllText("Resources/Default.frag")
             );
+
+        Shader shadowShader = new(
+            File.ReadAllText("Resources/Shadow.vert"),
+            File.ReadAllText("Resources/Shadow.frag")
+            );
+
 
         Model model = ObjImporter.GetModel("Resources/World.obj");
 
@@ -46,7 +56,10 @@ public class Program
         lighting.SetShader(lightingShader);
 
         // Register passes
-        gameCanvas.RenderPipeline.AddPass(camera.GetGeometryPass());
+        GeometryPass geometryPass = camera.GetGeometryPass();
+
+        gameCanvas.RenderPipeline.AddPass(geometryPass);
+        gameCanvas.RenderPipeline.AddPass(new ShadowPass(geometryPass, shadowShader, sunShadowProjection));
         gameCanvas.RenderPipeline.AddPass(lighting.GetLightPass());
 
         world.JoinActor(cameraActor);
@@ -66,43 +79,6 @@ public class Program
 
 
 
-        return; // Old code for reference
-
-        RenderTarget renderTarget = new RenderTarget(
-            OpenTK.Graphics.OpenGL.InternalFormat.Rgba8, // Color
-            OpenTK.Graphics.OpenGL.InternalFormat.Rgba16f); // Normal
-
-
-        LightPass lightPass = new LightPass(renderTarget, lightingShader);
-
-        GeometryPass geometryPass = new(renderTarget);
-        gameCanvas.RenderPipeline.AddPass(geometryPass);
-        gameCanvas.RenderPipeline.AddPass(lightPass);
-        // #TODO for example, add UI, post processing, etc.
-
-        Matrix4 projectionMatrix = Matrix4.CreatePerspectiveFieldOfView(90, 16f / 9f, 1, 100);
-
-        lightPass.Uniforms.Add(new Uniform("uInvViewProjection", projectionMatrix.Inverted()));
-
-        // Global scene level uniforms, passed to every object
-        geometryPass.AddGlobalUniform(new Uniform("uProjection", projectionMatrix));
-        geometryPass.AddGlobalUniform(new Uniform("uView", Matrix4.Identity * Matrix4.CreateTranslation(0, 0, 0)));
-
-        // Basic scene lighting
-        geometryPass.AddGlobalUniform(new Uniform("uLightDirection", new Vector3(1, -1, 1)));
-        geometryPass.AddGlobalUniform(new Uniform("uLightColor", new Vector3(1, 1, 1)));
-
-        for (int i = 0; i < 6; i++)
-        {
-            Geometry geometry = new();
-
-            geometry.SetModel(model);
-            geometry.SetShader(defaultShader);
-
-            geometry.Uniforms.Add(new Uniform("uModel", Matrix4.CreateScale(1) * Matrix4.CreateTranslation((i - 3) * 5, 0, -10)));
-            geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 1, 1)));
-
-            geometryPass.AddGeometry(geometry);
-        }
+        return;
     }
 }

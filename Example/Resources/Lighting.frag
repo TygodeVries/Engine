@@ -21,6 +21,19 @@ uniform sampler2D uDepth; // Depth
 
 uniform mat4 u_InvViewProj;
 
+uniform sampler2D u_ShadowMap;
+uniform mat4 u_LightViewProj;
+
+float Shadow(vec3 worldPos, float ndl)
+{
+    vec4 p = u_LightViewProj * vec4(worldPos, 1.0);
+    vec3 c = p.xyz / p.w * 0.5 + 0.5;
+    if (any(lessThan(c, vec3(0.0))) || any(greaterThan(c, vec3(1.0))))
+        return 1.0; // outside the map: lit
+    float bias = max(0.005 * (1.0 - ndl), 0.0005);
+    return c.z - bias > texture(u_ShadowMap, c.xy).r ? 0.0 : 1.0;
+}
+
 vec3 ReconstructWorldPos(vec2 uv, float depth)
 {
     vec4 ndc = vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
@@ -62,7 +75,7 @@ void main()
 
     // Sun
     float ndl = max(dot(normal, -normalize(u_SunDir)), 0.0);
-    lighting += albedo * ndl;
+    lighting += (albedo * ndl) * Shadow(position, u_LightViewProj);
 
     FragColor = vec4(lighting, 1);
 }
