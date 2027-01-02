@@ -35,6 +35,10 @@ namespace Engine.Behaviours
         public void SetShadow(ShadowPass shadowPass)
         {
             this.shadowPass = shadowPass;
+            LightPass pass = GetLightPass();
+            pass.ShadowMap = shadowPass.Target;
+            pass.Uniforms.Add(new Uniform("u_ShadowMap", 3));
+            pass.Uniforms.Add(shadowPass.LightViewProj);
         }
 
         private void SetupPass()
@@ -56,6 +60,28 @@ namespace Engine.Behaviours
 
             invertedViewProj.Value = (camera.GetViewMatrix() * camera.GetProjectionMatrix()).Inverted();
 
+            if (shadowPass != null)
+            {
+                const float half = 20f;
+                float texel = 2 * half / ShadowPass.Resolution;
+
+                var view = OpenTK.Mathematics.Matrix4.LookAt(
+                    new OpenTK.Mathematics.Vector3(0.5f, 1f, 0.5f),
+                    OpenTK.Mathematics.Vector3.Zero,
+                    OpenTK.Mathematics.Vector3.UnitY);
+
+                var p = camera.Actor.Transform.Position;
+                var c = new OpenTK.Mathematics.Vector4(p.x, p.y, p.z - 15, 1) * view;
+
+                float x = MathF.Floor(c.X / texel) * texel;
+                float y = MathF.Floor(c.Y / texel) * texel;
+
+                var proj = OpenTK.Mathematics.Matrix4.CreateOrthographicOffCenter(
+                    x - half, x + half, y - half, y + half, -c.Z - 50, -c.Z + 50);
+
+                Matrix4 result = view * proj;
+                shadowPass.LightViewProj.Value = result;
+            }
         }
 
         private void TestLight()

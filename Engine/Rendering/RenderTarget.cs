@@ -35,6 +35,9 @@ namespace Engine.Rendering
         {
             Dispose();
 
+            if (formats.Length == 0)
+                GL.ReadBuffer(ReadBufferMode.None);
+
             this.width = width;
             this.height = height;
 

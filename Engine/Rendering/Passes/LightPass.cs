@@ -14,6 +14,8 @@ namespace Engine.Rendering.Passes
         // Information like lighting
         public List<Uniform> Uniforms { get; } = new();
 
+        public RenderTarget? ShadowMap { get; set; }
+
         public LightPass(RenderTarget gBuffer, Shader shader)
         {
             this.gBuffer = gBuffer;
@@ -41,6 +43,9 @@ namespace Engine.Rendering.Passes
             BindTexture(TextureUnit.Texture0, gBuffer.Color[0]);
             BindTexture(TextureUnit.Texture1, gBuffer.Color[1]);
             BindTexture(TextureUnit.Texture2, gBuffer.Depth);
+
+            if (ShadowMap != null)
+                BindTexture(TextureUnit.Texture3, ShadowMap.Depth);
 
             foreach (Uniform uniform in Uniforms)
                 uniform.Use(shader.Id);

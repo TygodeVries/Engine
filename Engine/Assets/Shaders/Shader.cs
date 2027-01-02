@@ -62,5 +62,28 @@ namespace Engine.Assets.Shaders
 
             IsCompiled = true;
         }
+
+        private static Shader? fallback;
+
+        public static Shader GetFallback()
+        {
+            if (fallback == null)
+                fallback = new Shader(
+                    // Vertex
+                    "#version 330 core\n" +
+                    "layout(location = 0) in vec3 aPosition;\n" +
+                    "void main() {\n" +
+                    "    gl_Position = vec4(aPosition, 1.0);\n" +
+                    "}",
+                    // Fragment
+                    "#version 330 core\n" +
+                    "out vec4 FragColor;\n" +
+                    "void main() {\n" +
+                    "    FragColor = vec4(1.0, 0.0, 1.0, 1.0);\n" +
+                    "}"
+                );
+
+            return fallback;
+        }
     }
 }

@@ -427,3 +427,4 @@ FodyWeavers.xsd
 
 # Re-add 3d models
 !Example/Resources/**/*.obj
+Example/Resources/External/BigTree.obj

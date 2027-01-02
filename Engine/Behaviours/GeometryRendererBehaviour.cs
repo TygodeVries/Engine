@@ -1,5 +1,4 @@
 ﻿using Engine.Assets.Models;
-using Engine.Assets.Shaders;
 using Engine.Core;
 using Engine.Mathematics;
 using Engine.Rendering.Geo;
@@ -18,14 +17,9 @@ namespace Engine.Behaviours
             Geometry.SetModel(model);
         }
 
-
-        /// <summary>
-        /// Notice: This function will be replaced by the Materials API soon.
-        /// </summary>
-        /// <param name="shader"></param>
-        public void SetShader(Shader shader)
+        public void SetMaterial(Material material)
         {
-            Geometry.SetShader(shader);
+            Geometry.SetMaterial(material);
         }
 
         public override void OnAttach()

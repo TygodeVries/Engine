@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Evergine.Bindings.XAtlas" Version="2026.4.2.9" />
     <PackageReference Include="OpenTK" Version="5.0.0-pre.16" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
     <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
   </ItemGroup>
 

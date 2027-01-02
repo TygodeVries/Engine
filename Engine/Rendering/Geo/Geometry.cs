@@ -11,7 +11,7 @@ namespace Engine.Rendering.Geo
         public int IndexCount => model?.Index.Length ?? 0;
 
         /* Shader Data */
-        public int ShaderProgramId { get; private set; }
+        public Material Material { get; private set; } = new(Shader.GetFallback());
         public List<Uniform> Uniforms { get; private set; } = new();
 
         public void SetModel(Model model)
@@ -22,12 +22,12 @@ namespace Engine.Rendering.Geo
                 model.Upload();
         }
 
-        public void SetShader(Shader shader)
+        public void SetMaterial(Material material)
         {
-            if (!shader.IsCompiled)
-                shader.Compile();
+            if (!material.Shader.IsCompiled)
+                material.Shader.Compile();
 
-            ShaderProgramId = shader.Id;
+            this.Material = material;
         }
     }
 }

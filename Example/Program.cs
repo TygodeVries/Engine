@@ -33,6 +33,9 @@ public class Program
             File.ReadAllText("Resources/Default.frag")
             );
 
+        Material defaultMaterial = new Material(defaultShader);
+        defaultMaterial.SetTexture("uColor", Texture.LoadFromPng("resources/external/leave.png"));
+
         Shader shadowShader = new(
             File.ReadAllText("Resources/Shadow.vert"),
             File.ReadAllText("Resources/Shadow.frag")
@@ -40,6 +43,7 @@ public class Program
 
 
         Model model = ObjImporter.GetModel("Resources/World.obj");
+        Model monkey = ObjImporter.GetModel("Resources/External/BigTree.obj");
 
         // Setting up a world
         World world = new World();
@@ -52,30 +56,47 @@ public class Program
         CameraBehaviour camera = cameraActor.AddBehaviour<CameraBehaviour>();
         cameraActor.AddBehaviour<FlightBehaviour>();
 
+        GeometryPass geometryPass = camera.GetGeometryPass();
+        ShadowPass shadowPass = new(geometryPass, shadowShader, sunShadowProjection);
+        gameCanvas.RenderPipeline.AddPass(shadowPass);
+
         lighting.AttachCamera(camera);
         lighting.SetShader(lightingShader);
 
-        // Register passes
-        GeometryPass geometryPass = camera.GetGeometryPass();
+        // Must be ran after camera and shader
+        lighting.SetShadow(shadowPass);
 
+        // Register passes
         gameCanvas.RenderPipeline.AddPass(geometryPass);
-        gameCanvas.RenderPipeline.AddPass(new ShadowPass(geometryPass, shadowShader, sunShadowProjection));
+        gameCanvas.RenderPipeline.AddPass(shadowPass);
         gameCanvas.RenderPipeline.AddPass(lighting.GetLightPass());
 
         world.JoinActor(cameraActor);
 
-        // ** Monkey Object ** //
-        Actor objectActor = new Actor();
-        objectActor.Transform.Position = new Vector3(0, -4, -5);
+        // ** World Object ** //
+        Actor worldObjectActor = new Actor();
+        worldObjectActor.Transform.Position = new Vector3(0, -4, -5);
 
-
-        GeometryRendererBehaviour geometryRenderer = objectActor.AddBehaviour<GeometryRendererBehaviour>();
+        GeometryRendererBehaviour geometryRenderer = worldObjectActor.AddBehaviour<GeometryRendererBehaviour>();
 
         geometryRenderer.SetModel(model);
-        geometryRenderer.SetShader(defaultShader);
+        geometryRenderer.SetMaterial(defaultMaterial);
         geometryRenderer.Geometry.Uniforms.Add(new Uniform("uObjectColor", new Vector3(1, 1, 1)));
 
-        world.JoinActor(objectActor);
+        world.JoinActor(worldObjectActor);
+
+        // Monkey
+        Actor monkeyObjectActor = new Actor();
+        worldObjectActor.Transform.Position = new Vector3(0, 0, 0);
+
+        GeometryRendererBehaviour g = monkeyObjectActor.AddBehaviour<GeometryRendererBehaviour>();
+
+        g.SetModel(monkey);
+        g.SetMaterial(defaultMaterial);
+
+        //monkeyObjectActor.AddBehaviour<WaveBehaviour>();
+
+        world.JoinActor(monkeyObjectActor);
 
 
 

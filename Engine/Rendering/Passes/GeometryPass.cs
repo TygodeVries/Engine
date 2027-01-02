@@ -22,6 +22,7 @@ namespace Engine.Rendering.Passes
         {
             geometries.Add(geometry);
             TotalFaceCount += geometry.IndexCount;
+            Console.WriteLine($"[Geometry Pass] Total Triangle Count: {TotalFaceCount / 3}");
         }
 
         public void RemoveGeometry(Geometry geometry)
@@ -63,7 +64,7 @@ namespace Engine.Rendering.Passes
             int lastVertexArray = -1;
             foreach (var geom in geometries)
             {
-                int shaderProgramId = geom.ShaderProgramId;
+                int shaderProgramId = geom.Material.Shader.Id;
 
                 // Swap shaders if needed
                 if (shaderProgramId != lastShader)
@@ -74,6 +75,11 @@ namespace Engine.Rendering.Passes
 
                 // Set all local uniforms
                 foreach (Uniform uniform in geom.Uniforms)
+                {
+                    uniform.Use(shaderProgramId);
+                }
+
+                foreach (Uniform uniform in geom.Material.Uniforms)
                 {
                     uniform.Use(shaderProgramId);
                 }

@@ -7,6 +7,7 @@ namespace Engine.Rendering.Passes
 {
     public class ShadowPass : RenderPass
     {
+        public Uniform LightViewProj => lightViewProj;
         public const int Resolution = 2048;
         public RenderTarget Target { get; } = new();
         private Shader shader;

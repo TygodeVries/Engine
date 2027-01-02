@@ -74,6 +74,10 @@ namespace Engine.Rendering.Geo
                         GL.Uniform3fv(location, v3s.Length, (float*)ptr);
                     break;
 
+                case Texture texture:
+                    GL.Uniform1i(location, texture.Id);
+                    break;
+
                 default:
                     throw new InvalidCastException(
                         $"{Value?.GetType().FullName ?? "null"} is not a supported type for a uniform."

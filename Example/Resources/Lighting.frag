@@ -31,7 +31,21 @@ float Shadow(vec3 worldPos, float ndl)
     if (any(lessThan(c, vec3(0.0))) || any(greaterThan(c, vec3(1.0))))
         return 1.0; // outside the map: lit
     float bias = max(0.005 * (1.0 - ndl), 0.0005);
-    return c.z - bias > texture(u_ShadowMap, c.xy).r ? 0.0 : 1.0;
+
+    // Smooth
+    vec2 texel = 1.0 / vec2(textureSize(u_ShadowMap, 0));
+    float lit = 0.0;
+
+    for (int x = -2; x <= 2; x++)
+    {
+        for (int y = -2; y <= 2; y++)
+        {
+            float closest = texture(u_ShadowMap, c.xy + vec2(x, y) * texel).r;
+            lit += c.z - bias > closest ? 0.0 : 1.0;
+        }
+    }
+
+    return lit / 25.0;
 }
 
 vec3 ReconstructWorldPos(vec2 uv, float depth)
@@ -54,7 +68,7 @@ void main()
     vec3 normal = normalize(texelFetch(uNormal, pixel, 0).xyz);
     vec3 position = ReconstructWorldPos(v_UV, depth);
 
-    vec3 lighting = vec3(0.05) * albedo; // Ambient shading
+    vec3 lighting = vec3(0.2) * albedo; // Ambient shading
     for(int i = 0; i < u_LightCount; ++i) {
         vec3 lightVec = u_LightPositions[i] - position;
         float dist = length(lightVec);
@@ -75,7 +89,7 @@ void main()
 
     // Sun
     float ndl = max(dot(normal, -normalize(u_SunDir)), 0.0);
-    lighting += (albedo * ndl) * Shadow(position, u_LightViewProj);
+    lighting += albedo * ndl * Shadow(position, ndl) * 0.9;
 
     FragColor = vec4(lighting, 1);
 }
